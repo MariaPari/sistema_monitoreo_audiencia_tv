@@ -95,7 +95,6 @@ Las instrucciones de instalación, configuración de servicios, variables de ent
 ## Consideraciones
 
 - Los resultados de edad, género y expresiones faciales son estimaciones generadas por modelos de inteligencia artificial.
-- El sistema requiere configurar los servicios de mensajería, almacenamiento y base de datos.
 - Las rutas de almacenamiento de archivos deben ser accesibles para los procesos que los consumen.
 
 ## Autora
