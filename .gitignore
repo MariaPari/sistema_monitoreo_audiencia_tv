@@ -1,0 +1,14 @@
+# Variables de entorno y contrasenas
+.env
+.env.*
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Archivos temporales
+*.log

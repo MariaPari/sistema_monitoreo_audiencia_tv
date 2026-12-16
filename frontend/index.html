@@ -1,0 +1,591 @@
+<!-- ---------------------------------------------------------------------------------------------
+     *********************************************************************************************
+     FRONTEND 
+     Este programa mostrara en tiempo real en una interfaz los resultados enviados por el backend
+     *********************************************************************************************
+     --------------------------------------------------------------------------------------------- -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Audiencia televisiva</title>
+
+<!-- ***************************** 
+     IMPORTAMOS LIBRERIAS EXTERNAS 
+     ***************************** --> 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>                    <!-- libreria chart.js para crear graficos -->
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<!-- Font Awesome para Iconos e Inter para Tipografia -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ***************************
+     IMPORTAMOS LOS ESTILOS CSS  
+     *************************** --> 
+<link rel="stylesheet" href="/css/contenido_canal.css">
+<link rel="stylesheet" href="/css/contenido_dispositivos.css">
+<link rel="stylesheet" href="/css/index.css">
+
+</head>
+
+<body>
+<!-- ************************ 
+     CABECERA DE LA INTERFAZ 
+     ************************ --> 
+<div class="header">
+    <div class="time" id="clock"></div>
+    <div class="title">📺 AUDIENCIA TELEVISIVA</div>
+    <div class="subtitle">MONITOREO EN TIEMPO REAL</div>
+    <div class="iea">INSTITUTO DE ELECTRONICA APLICADA (IEA)</div>
+
+    <div class="logo-container">
+        <img class="logo" src="/imagenes/logo_iea.png">
+    </div>
+</div>
+
+<!-- ************************* 
+     CONTENIDO DE LA INTERFAZ 
+     ************************* --> 
+<div id="view-dashboard" class="container">
+    <!-- 1ra columna -->
+    <div class="card left-panel">
+        <h4>📍 Dispositivos conectados</h4>
+        <div id="map">MAPA EN TIEMPO REAL</div>
+
+        <!-- resultados preliminares -->
+        <div class="stats-container">
+            <div class="stat-card" onclick="mostrarVista('contenido_dispositivos')">
+                <div class="stat-icon">📝</div>
+                <div>
+                    <div class="stat-title">TVs MONITOREADAS</div>
+                    <div class="stat-value" id="tvs_totales">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📺</div>
+                <div>
+                    <div class="stat-title">TVs ACTIVOS</div>
+                    <div class="stat-value" id="tvs_activos">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div>
+                    <div class="stat-title">AUDIENCIA ACTUAL</div>
+                    <div class="stat-value" id="total_audiencia">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div>
+                    <div class="stat-title">CRECIMIENTO DE AUDIENCIA</div>
+                    <div class="stat-value" id="tasa_crecimiento_audiencia">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- botones -->
+        <button class="btn-modern btn-csv" onclick="descargarCSV()">💾 Descargar reporte CSV</button>
+    </div>
+
+    <!-- 2da columna -->
+    <div class="card dashboard-container">
+        <!-- canales de tv -->
+        <div class="channels-grid">
+            <!-- canal 2(UNITEL) -->
+            <div class="channel-card" onclick="mostrarVista('contenido_canal', 'unitel')">
+                <img src="/imagenes/unitel.png" class="channel-image">
+                <div class="channel-info">
+                    <div class="channel-name logo-unitel">UNITEL</div>
+                    <div class="channel-data">
+                        <div class="data-item"><strong>Rating:</strong> <span class="rating-value" id="rating-unitel">0</span></div>
+                        <div class="data-item"><strong>Share:</strong> <span class="share-value" id="share-unitel">0%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- canal 5(BOLIVISION) -->
+            <div class="channel-card" onclick="mostrarVista('contenido_canal', 'bolivision')">
+                <img src="/imagenes/bolivision.png" class="channel-image">
+                <div class="channel-info">
+                    <div class="channel-name logo-bolivision">BOLIVISIÓN</div>
+                    <div class="channel-data">
+                        <div class="data-item"><strong>Rating:</strong> <span class="rating-value" id="rating-bolivision">0</span></div>
+                        <div class="data-item"><strong>Share:</strong> <span class="share-value" id="share-bolivision">0%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- canal 9(ATB) -->
+            <div class="channel-card" onclick="mostrarVista('contenido_canal', 'atb')">
+                <img src="/imagenes/atb.png" class="channel-image">
+                <div class="channel-info">
+                    <div class="channel-name logo-atb">ATB</div>
+                    <div class="channel-data">
+                        <div class="data-item"><strong>Rating:</strong> <span class="rating-value" id="rating-atb">0</span></div>
+                        <div class="data-item"><strong>Share:</strong> <span class="share-value" id="share-atb">0%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- canal 11(RED UNO) -->
+            <div class="channel-card" onclick="mostrarVista('contenido_canal', 'redUno')">
+                <img src="/imagenes/redUno.png" class="channel-image">
+                <div class="channel-info">
+                    <div class="channel-name logo-redUno">RED UNO</div>
+                    <div class="channel-data">
+                        <div class="data-item"><strong>Rating:</strong> <span class="rating-value" id="rating-redUno">0</span></div>
+                        <div class="data-item"><strong>Share:</strong> <span class="share-value" id="share-redUno">0%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- canal 13(TVU UMSA) -->
+            <div class="channel-card" onclick="mostrarVista('contenido_canal', 'tvu')">
+                <img src="/imagenes/tvu.png" class="channel-image">
+                <div class="channel-info">
+                    <div class="channel-name logo-tvu">TVU</div>
+                    <div class="channel-data">
+                        <div class="data-item"><strong>Rating:</strong> <span class="rating-value" id="rating-tvu">0</span></div>
+                        <div class="data-item"><strong>Share:</strong> <span class="share-value" id="share-tvu">0%</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Rating a las <span id="current-time-header"></span></div>
+        <p style="text-align: center; font-size: 11px; color: #10b981; font-weight: 600; margin-bottom: 10px;">
+            ● Transmisión en vivo 
+        </p>
+
+        <!-- Para la grafica de RATING -->
+        <div class="chart-container"><canvas id="zappingChart"></canvas></div>
+    </div>
+</div>
+
+<!-- *********************************
+     CONTENIDO DE LA CADA CANAL DE TV
+     ********************************* --> 
+<div id="view-contenido_canal" style="display:none">
+    
+    <div class="contenido-pantalla">
+        <div class="cabecera_canal_contenido">
+            <img src="" class="estilo_logo_canal_contenido">
+            <div class="estilo_titulo_cabecera">Canal <span id="canal_tv_actual"></span></div>    
+            <button class="btn-back" onclick="volver()">⬅ Volver</button>        
+        </div>
+
+        <div class="fila_2_columnas">
+            <!-- 1ra COLUMNA -->
+            <div class="panel">
+                <div class="panel-titulo"> Métricas de Emisión</div>
+
+                <div class="contenido_tarjeta" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Bloques de Rating y Share unificados en una sola fila horizontal -->
+                    <div class="fila-subtarjetas-doble">
+                        <div class="subtarjetas_metricas estilo-subtarjeta" style="margin: 0;">
+                            <div class="etiqueta_metrica">Rating Actual</div>
+                            <div class="audiencia_total" id="rating_actual" style="color: #38bdf8; font-size: 24px;">0.0%</div>
+                            <div class="mini-texto">Hogares del mercado</div>
+                        </div>
+
+                        <div class="subtarjetas_metricas estilo-subtarjeta" style="margin: 0;">
+                            <div class="etiqueta_metrica">Share Actual</div>
+                            <div class="audiencia_total" id="share_actual" style="color: #4ade80; font-size: 24px;">0.0%</div>
+                            <div class="mini-texto">Televisores encendidos</div>
+                        </div>
+                    </div>
+
+                    <div class="subtarjetas_metricas estilo-subtarjeta" style="margin: 0;">
+                        <div class="etiqueta_metrica">Audiencia actual del canal</div>
+                        <div class="audiencia_total" id="audiencia_actual">0</div>
+                        <div class="mini-texto">espectadores activos</div>
+                    </div>
+
+                    <div class="subtarjetas_metricas estilo-subtarjeta" style="margin: 0;">
+                        <div class="etiqueta_metrica">Programa Emitiéndose</div>
+                        <div class="nombre_programa" id="nombre-programa-emitido">Sincronizando...</div>
+                    </div>
+
+                    <div class="subtarjetas_metricas estilo-subtarjeta" style="margin: 0;">
+                        <div class="etiqueta_metrica">Tipo de contenido</div>
+                        <div class="tipo_contenido" id="metaAudienceType">Sincronizando...</div>
+                    </div>
+                </div>
+
+                <div class="espaciado-superior">
+                    <div class="panel-titulo">📺 Horarios del programa actual</div>
+                    <div class="contorno-horario" style="border: none; padding: 0; background: transparent;">
+                        <div class="contorno-dia" id="todayDay" style="font-weight: bold; margin-bottom: 4px; color: #cbd5e1;"></div>
+                        <div class="contenedor-horarios-bloques" id="contenedor_lista_horarios"></div>
+                    </div>
+                </div>
+
+                <div class="espaciado-superior">
+                    <div class="panel-titulo">📈 Audiencia por género</div>
+                    <div class="tamano-circulo" style="height: 180px;"><canvas id="circulo_genero"></canvas></div>
+                </div>
+            </div>
+
+            <!-- 2da COLUMNA -->
+            <div class="panel">
+                <div class="panel-titulo">📈 Evolución de audiencia</div>
+                <div class="mini-texto">Desde las 12:00 AM hasta la hora actual (Progreso diario)</div>
+                <div class="tamano-grafica"><canvas id="audiencia_tiempo"></canvas></div>  
+                   
+                <div class="espaciado-superior">
+                    <div class="panel-titulo">📺 Programación del canal</div>
+                    <div class="epg-panel">
+                        <div class="epg-contenedor">
+                            
+                            <div class="epg-linea-tiempo">
+                                <div class="epg-separador"></div>
+                                <div class="contenido-linea-tiempo" id="contenido_linea_tiempo_wrapper">
+                                    <div class="hora-linea-tiempo" id="hora_linea_tiempo"></div>
+                                </div>
+                            </div>
+
+                            <div class="linea-vertical-hora" id="linea_vertical">
+                                <div class="hora-linea-vertical" id="hora_linea_vertical">--:--</div>
+                            </div>
+
+                            <div class="epg-canal">
+                                <div class="epg-contenido-programa">
+                                    <div class="columna-canal"><img src="" class="canal-logo"></div>
+                                    <div class="contenido-programa-canal">
+                                        <div class="cronograma-canal" id="contenedor_programa"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="scrollbar-contenedor">
+                                <input type="range" min="-700" max="700" value="0" class="entrada-scroller" id="timeScroller">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de Métricas del Programa Seleccionado -->
+                <div class="espaciado-superior ocultar-bloque" id="bloque_metricas_seleccionado">
+                    <div class="panel-titulo">📊 Métricas del programa seleccionado (Histórico)</div>
+                    <div class="nombre-programa" style="display: flex; align-items: center;">
+                        <span id="nombrePrograma">Sincronizando...</span>
+                        <span id="tipoProgramaBadge" class="tipo-badge"></span>
+                    </div>
+
+                    <div class="grid-indicadores" style="margin-top: 12px;">
+
+                        <div class="indicador-tarjeta" style="border-left: 3px solid #59da5e;">
+                            <div class="etiqueta_metrica">Audiencia promedio</div>
+                            <div class="indicador-valor" id="audienciaProm" style="font-size: 20px; margin-top: 5px;">--</div>
+                            <div class="mini-texto">Durante la emisión</div>
+                        </div>
+
+                        <div class="indicador-tarjeta" style="border-left: 3px solid #ff4fa3;">
+                            <div class="etiqueta_metrica">Género Dominante</div>
+                            <div class="indicador-valor" id="generoDominantePrograma" style="font-size: 20px; margin-top: 5px;">--</div>
+                            <div class="mini-texto">Mayoría en este horario</div>
+                        </div>
+
+                        <div class="indicador-tarjeta" style="border-left: 3px solid #facc15;">
+                            <div class="etiqueta_metrica">Emoción Dominante</div>
+                            <div class="indicador-valor" id="emocionDominantePrograma" style="font-size: 20px; margin-top: 5px;">--</div>
+                            <div class="mini-texto">Reacción predominante</div>
+                        </div>
+
+                        <div class="indicador-tarjeta" style="border-left: 3px solid #8338ec;">
+                            <div class="etiqueta_metrica">Público Dominante</div>
+                            <div class="indicador-valor" id="publicoDominantePrograma" style="font-size: 20px; margin-top: 5px;">--</div>
+                            <div class="mini-texto">Segmento de edad principal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="espaciado-superior">
+                    <div class="panel-titulo">📺 Indicadores globales del canal</div>
+                    <div class="mini-texto">Datos acumulados calculados desde las 12:00 AM hasta la hora actual</div>
+                    <div class="grid-indicadoresGlobales">
+                        <div class="indicador-tarjeta indicador-pico" style="border-left: 3px solid #dd8c2a;">
+                            <div class="etiqueta_metrica">Pico máximo de audiencia</div>
+                            <div class="indicador-valor" id="picoAudiencia">0</div> 
+                            <div class="mini-texto">En el transcurso de hoy: <span id="horaEvento">--:--</span></div>
+                        </div>
+
+                        <div class="indicador-tarjeta indicador-crecimiento" style="border-left: 3px solid #28db42;">
+                            <div class="etiqueta_metrica">Crecimiento de audiencia</div>
+                            <div class="indicador-valor" id="crecAudiencia">0.0%</div>
+                            <div class="mini-texto">Tendencia del día completo</div>
+                        </div>
+
+                        <div class="indicador-tarjeta indicador-promedio" style="border-left: 3px solid #2dafeb;">
+                            <div class="etiqueta_metrica">Audiencia promedio</div>
+                            <div class="indicador-valor" id="audienciaPromGlobal">0</div>
+                            <div class="mini-texto">Media acumulada hoy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fila_2_discos">
+            <div class="panel tarjetas-flexibles">
+                <div class="panel-titulo">Reacciones del público</div>
+                <div class="tamano-circulo"><canvas id="circulo_emociones"></canvas></div>
+            </div>
+
+            <div class="panel tarjetas-flexibles">
+                <div class="panel-titulo">Segmentación por Edad</div>
+                <div class="tamano-circulo"><canvas id="circulo_tipo_audiencia"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- **************************************
+     CONTENIDO PARA VER LAS TVS DE ESTUDIO
+     ************************************** --> 
+<div id="view-contenido_dispositivos" style="display:none">
+    <div class="contenedor-principal">
+
+    <!-- CABECERA DE LA PAGINA -->
+    <header class="cabecera-pagina">
+    
+    <!-- Lado izquierdo: Volver + Titulo + Subtitulo -->
+    <div class="cabecera-izquierda">
+        <button class="btn-back" onclick="volver()">
+        <i class="fa-solid fa-arrow-left"></i> Volver
+        </button>
+
+        <div class="contenedor-titulos">
+        <h1 class="titulo-pagina">Dispositivos de Estudio</h1>
+        <p class="subtitulo-pagina">Gestión, monitoreo y diagnóstico en tiempo real de los dispositivos instalados.</p>
+        </div>
+    </div>
+
+    <!-- Lado derecho: Botones de Accion -->
+    <div class="grupo-botones">
+        <button class="boton boton-azul" onclick="abrirModal('modalRegistrar')">
+        <i class="fa-solid fa-plus"></i> Registrar dispositivo
+        </button>
+        <button class="boton boton-rojo" onclick="confirmarEliminacion()">
+        <i class="fa-solid fa-trash"></i> Eliminar dispositivo
+        </button>
+    </div>
+
+    </header>
+
+    <!-- TARJETAS DE METRICAS -->
+    <section class="grid-metricas">
+      <div class="tarjeta-panel tarjeta-metrica">
+        <div>
+          <span class="etiqueta-metrica">Total Dispositivos</span>
+          <div class="valor-metrica" id="contadorTotal">0</div>
+        </div>
+        <div class="caja-icono icono-total"><i class="fa-solid fa-tv"></i></div>
+      </div>
+
+      <div class="tarjeta-panel tarjeta-metrica">
+        <div>
+          <span class="etiqueta-metrica">Dispositivos En Línea</span>
+          <div class="valor-metrica texto-verde" id="contadorEnLinea">0</div>
+        </div>
+        <div class="caja-icono icono-en-linea"><i class="fa-solid fa-wifi"></i></div>
+      </div>
+
+      <div class="tarjeta-panel tarjeta-metrica">
+        <div>
+          <span class="etiqueta-metrica">Fuera de Línea</span>
+          <div class="valor-metrica" style="color: var(--color-texto-atenuado);" id="contadorFueraDeLinea">0</div>
+        </div>
+        <div class="caja-icono icono-fuera-de-linea"><i class="fa-solid fa-power-off"></i></div>
+      </div>
+
+      <div class="tarjeta-panel tarjeta-metrica">
+        <div>
+          <span class="etiqueta-metrica">Con Fallas</span>
+          <div class="valor-metrica texto-rojo" id="contadorFallas">0</div>
+        </div>
+        <div class="caja-icono icono-falla"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      </div>
+    </section>
+
+    <!-- TABLA DE DISPOSITIVOS -->
+    <section class="tarjeta-panel" style="padding: 0;">
+      <div class="encabezado-tabla-panel">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Listado de equipos instalados</h3>
+        <span style="font-size: 0.8rem; background: #0f172a; padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid var(--color-borde); color: var(--color-texto-atenuado);">
+          Haz clic en una fila para ver el detalle
+        </span>
+      </div>
+      <div class="contenedor-tabla">
+        <table class="tabla-personalizada">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Dirección</th>
+              <th>Responsable</th>
+              <th>Estado</th>
+              <th style="text-align: center;">Mas información</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla">
+            <!-- Filas autogeneradas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DETALLE INFERIOR DEL DISPOSITIVO -->
+    <section class="tarjeta-panel">
+      <h3 style="font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid var(--color-borde); padding-bottom: 0.75rem;">
+        <i class="fa-solid fa-circle-info texto-azul"></i> Detalle del Dispositivo Seleccionado
+      </h3>
+
+      <div class="grid-detalle">
+        <!-- Columna Izquierda: Informacion Tecnica -->
+        <div class="columna-detalle-izquierda">
+          <h4 class="texto-azul" style="font-size: 0.95rem; margin-bottom: 1rem;"><i class="fa-solid fa-sliders"></i> Información Técnica</h4>
+          <div class="grid-informacion">
+            <div>
+              <div class="etiqueta-informacion">ID Dispositivo</div>
+              <div class="valor-informacion texto-azul" id="detalleId">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Fecha Instalación</div>
+              <div class="valor-informacion" id="detalleFecha">---</div>
+            </div>
+            <div class="span-2">
+              <div class="etiqueta-informacion">Dirección</div>
+              <div class="valor-informacion" id="detalleDireccion">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Latitud</div>
+              <div class="valor-informacion" id="detalleLatitud">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Longitud</div>
+              <div class="valor-informacion" id="detalleLongitud">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Responsable</div>
+              <div class="valor-informacion" id="detalleResponsable">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Teléfono</div>
+              <div class="valor-informacion" id="detalleTelefono">---</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Monitoreo y Estado -->
+        <div>
+          <h4 class="texto-azul" style="font-size: 0.95rem; margin-bottom: 1rem;"><i class="fa-solid fa-heart-pulse"></i> Estado y Monitoreo</h4>
+          <div class="grid-informacion">
+            <div>
+              <div class="etiqueta-informacion">Estado General</div>
+              <div id="etiquetaEstadoGeneral" style="margin-top: 4px;">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Estado Cámara</div>
+              <div id="etiquetaEstadoCamara" style="margin-top: 4px;">---</div>
+            </div>
+            <div>
+              <div class="etiqueta-informacion">Estado Micrófono</div>
+              <div id="etiquetaEstadoMicrofono" style="margin-top: 4px;">---</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL 1: REGISTRAR NUEVO DISPOSITIVO -->
+  <div class="modal-fondo" id="modalRegistrar">
+    <div class="modal-contenedor">
+      <div class="modal-cabecera">
+        <h3 style="font-size: 1.1rem; font-weight: 700;"><i class="fa-solid fa-plus-circle texto-azul"></i> Registrar Dispositivo</h3>
+        <button class="modal-cerrar" onclick="cerrarModal('modalRegistrar')">&times;</button>
+      </div>
+      <form id="formularioRegistrar">
+        <div class="grid-formulario">
+          <div class="campo-formulario">
+            <label>ID Dispositivo</label>
+            <input type="text" class="entrada-texto" id="registroId" placeholder="Ej: ESP32_01" required>
+          </div>
+          <div class="campo-formulario">
+            <label>Fecha de instalación</label>
+            <input type="text" class="entrada-texto" id="registroFecha" placeholder="12/12/12" required>
+          </div>
+          <div class="campo-formulario span-2">
+            <label>Dirección</label>
+            <input type="text" class="entrada-texto" id="registroDireccion" placeholder="Calle, Número, Ciudad" required>
+          </div>
+          <div class="campo-formulario">
+            <label>Latitud</label>
+            <input type="text" class="entrada-texto" id="registroLatitud" placeholder="-12.345" required>
+          </div>
+          <div class="campo-formulario">
+            <label>Longitud</label>
+            <input type="text" class="entrada-texto" id="registroLongitud" placeholder="-67.890" required>
+          </div>
+          <div class="campo-formulario span-2">
+            <label>Responsable</label>
+            <input type="text" class="entrada-texto" id="registroResponsable" placeholder="Nombre completo" required>
+          </div>
+          <div class="campo-formulario span-2">
+            <label>Teléfono</label>
+            <input type="text" class="entrada-texto" id="registroTelefono" placeholder="+591..." required>
+          </div>
+        </div>
+        <div class="modal-pie">
+          <button type="button" class="boton boton-secundario" onclick="cerrarModal('modalRegistrar')">Cancelar</button>
+          <button type="submit" class="boton boton-azul">Guardar Dispositivo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIRMACION DE ELIMINACION -->
+  <div class="modal-fondo" id="modalEliminar">
+    <div class="modal-contenedor" style="max-width: 380px; text-align: center;">
+      <i class="fa-solid fa-circle-exclamation texto-rojo" style="font-size: 3rem; margin-bottom: 0.5rem;"></i>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">¿Eliminar Dispositivo?</h3>
+      <p style="color: var(--color-texto-atenuado); font-size: 0.9rem;">
+        Esta acción eliminará el registro <strong id="idDispositivoEliminar" style="color: #fff;">---</strong> de forma permanente.
+      </p>
+      <div class="modal-pie" style="justify-content: center; border: none; padding-top: 1.5rem;">
+        <button type="button" class="boton boton-secundario" onclick="cerrarModal('modalEliminar')">Cancelar</button>
+        <button type="button" class="boton boton-rojo" onclick="ejecutarEliminacion()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- *********** 
+     JAVASCRIPT
+     *********** -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/rangePlugin.js"></script>
+<script src="/javascript/supabaseIndex.js"></script>
+<script src="/javascript/index.js"></script>
+<script src="/javascript/contenido_canal.js"></script>
+<script src="/javascript/contenido_dispositivos.js"></script>
+
+<footer class="footer-dashboard">
+    <span>© 2026 Maria Stephanie Pari Poma</span>
+    <span class="separator">•</span>
+    <span>v1.0</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,296 @@
+    /*--**** 
+     CSS 
+     *******/
+    /* Para el estilo del logo_iea */
+    .logo-container{
+    position:absolute;
+    right:20px;
+    top:10px;
+    background:rgba(17,24,39,0.8);
+    padding:12px;
+    border-radius:14px;
+    border:1px solid #2563eb;
+    box-shadow:0 0 20px rgba(37,99,235,0.5);
+    }
+
+    .logo{
+        position:absolute;
+        right:20px;
+        top:10px;
+        width: clamp(40px, 12vw, 180px);
+        height:auto;
+        filter: drop-shadow(0 0 10px rgba(59,130,246,0.8));
+        transition: transform 0.3s ease;
+    }
+    .logo:hover{transform: scale(1.1);}
+
+    /*--> Estilos generales para toda la pagina */
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+    body{
+        background:#0b0f1a;
+        color:white;
+        font-family:'Segoe UI';
+    }
+
+    /* --> Estilo de la cabecera */
+    .header{
+        position:relative;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        padding:25px;
+        background:linear-gradient(90deg,#111827,#1f2937,#111827);
+        border-bottom:2px solid #2563eb;
+    }
+
+    .title{font-size: clamp(15px, 4vw, 30px);font-weight:bold;}
+    .subtitle{font-size: clamp(10px, 2.5vw, 18px);color:#93c5fd;}
+    .iea{font-size: clamp(8px, 2vw, 16px);color:#60a5fa;}
+
+    .time{position:absolute;left:20px;top:10px;font-size: clamp(12px, 2vw, 16px);color:#93c5fd;font-weight:500;}
+
+    /* Contenedor para la division de la pantalla en 2 columnas */
+    .container{
+        display:grid;
+        grid-template-columns:240px 1fr;
+        gap:15px;
+        padding:13px;
+    }
+
+    /* --> Para las 2 columnas creadas(tarjetas) */
+    .card{
+        background:#111827;
+        border-radius:18px;
+        padding:13px;
+    }
+
+    /* --> Para la primera tarjeta(izquierda) */
+    .left-panel{
+        display:flex;
+        flex-direction:column;
+        gap:20px;
+    }
+
+    /* Estilo del mapa */
+    #map{
+        width:100%;
+        height:220px;
+        background:#0f172a;
+        border-radius:14px;
+        border:1px solid #1e40af;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#64748b;
+    }
+
+    /* --> Estilos de los datos a mostrarse en la 1ra columna */
+    /*Para que los resultados se muestren verticalmente*/
+    .stats-container{display:flex;flex-direction:column;gap:15px;}
+
+    /*Para organizar los datos horizontalmente (imagen-resultado)*/
+    .stat-card{display:flex;align-items:center;gap:15px;background:linear-gradient(145deg,#0f172a,#111827);
+        border:1px solid #1e40af;border-radius:16px;padding:15px;transition:0.3s;box-shadow:0 0 15px rgba(37,99,235,0.25);}
+
+    /*Para el cuadro donde estaran las imagenes de los resultados*/
+    .stat-icon{
+        width:60px;
+        height:60px;
+        border-radius:14px;
+        background:#1e293b;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:30px;
+    }
+
+    /*Para el titulo del resultado*/
+    .stat-title{
+        color: #9ca3af;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+
+    /*Para los valores de los resultados*/
+    .stat-value{
+        font-size:30px;
+        font-weight:bold;
+        color:#06a283;
+    }
+
+    /*--> Estilos de los botones */
+    .buttons-container{
+        display:flex;
+        flex-direction:column;
+        gap:12px;
+    }
+
+    .btn-modern{
+        border:none;
+        padding:15px;
+        border-radius:14px;
+        color:white;
+        font-size:17px;
+        font-weight:bold;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    .btn-csv{
+        background:linear-gradient(135deg,#059669,#047857);
+        box-shadow:0 0 15px rgba(16,185,129,0.4);
+    }
+
+    .btn-modern:hover{
+        transform:translateY(-3px) scale(1.02);
+        filter:brightness(1.1);
+    }
+
+    /*--> Estilo de la 2da columna */
+    .dashboard-container{
+        display:flex;
+        flex-direction:column;
+        gap:20px;
+    }
+
+    .section-title{
+        text-align:center;
+        font-size:22px;
+        color:#93c5fd;
+        font-weight:bold;
+    }
+
+    /*--> Estilo para los canales */
+    .channels-grid{
+        display:grid;
+        grid-template-columns:repeat(5,1fr);
+        gap:12px;
+    }
+
+    .channel-card{
+        display:flex;
+        align-items:center;
+        gap:15px;
+        background:#0f172a;
+        border-radius:16px;
+        border:1px solid #1e40af;
+        padding:14px;
+        transition:0.3s;
+    }
+
+    .channel-card:hover{
+        transform:translateY(-4px);
+        box-shadow:0 0 20px rgba(37,99,235,0.4);
+    }
+
+    .channel-logo{
+        width:60px;
+        height:60px;
+        object-fit:cover;
+        border-radius:12px;
+        background:#1e293b;
+    }
+
+    .channel-info{
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        flex:1;
+    }
+
+    .channel-name{
+        background:#1e293b;
+        padding:8px 12px;
+        border-radius:10px;
+        font-size:15px;
+        font-weight:bold;
+        color:white;
+        width:fit-content;
+        margin-bottom:8px;
+    }
+
+    .rating-value{
+        font-size:20px;
+        font-weight:bold;
+        color:#00ffcc;
+    }
+
+    .share-value{
+        font-size:18px;
+        font-weight:bold;
+        color:#c09d33;
+    }
+
+    .channel-image{
+        width:90px;
+        height:90px;
+        object-fit:cover;
+        border-radius:14px;
+        background:#1e293b;
+    }
+    /* colores de canales de tv*/
+    .logo-unitel { background: linear-gradient(135deg,#dc2626,#b91c1c); }
+    .logo-bolivision { background: linear-gradient(135deg,#1d4ed8,#1e40af); }
+    .logo-atb { background: linear-gradient(135deg,#8f8d20,#d0ee39); }
+    .logo-redUno { background: linear-gradient(135deg,#f97316,#ea580c); }
+    .logo-tvu { background: linear-gradient(135deg,#cc3214,#341de0); }
+
+    /* Estilo para mostrar la grafica */
+    .chart-container{
+        height:420px;
+        background:#0f172a;
+        border-radius:16px;
+        padding:10px;
+    }
+
+    /* Estilo del boton volver */
+    .top-bar {
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(10px);
+        background: rgba(0,0,0,0.3);
+    }
+
+    /*--> Para que el tamano del frontend sea adaptable a cualquier dispositivo*/
+    @media(max-width:1200px){         /*Para tablets*/
+        .channels-grid{
+            grid-template-columns:repeat(3,1fr);
+        }
+    }
+
+    @media(max-width:768px){          /*Para celular*/
+        .container{
+            grid-template-columns:1fr;
+        }
+        .channels-grid{
+            grid-template-columns:repeat(2,1fr);
+        }
+    }
+
+    .data-item{
+        display:flex;
+        flex-direction:column;
+    }
+
+    .footer-dashboard{
+        margin-top: 20px;
+        padding: 12px 20px;
+        text-align: right;
+        font-size: 12px;
+        color: #8b8b8b;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        user-select: none;
+    }
+
+    .separator{
+        margin: 0 6px;
+        opacity: .6;
+    }

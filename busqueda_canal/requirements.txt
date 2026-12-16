@@ -1,0 +1,4 @@
+psycopg2-binary
+redis
+websocket-client
+kafka-python==2.0.2
